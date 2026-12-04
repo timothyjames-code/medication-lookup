@@ -1,4 +1,5 @@
 import { ListsPanel } from "./ListsPanel";
+import { listsUseBrowser } from "./list-client";
 import { SearchPage } from "./SearchPage";
 import { useMedicationLists } from "./use-medication-lists";
 
@@ -30,6 +31,7 @@ export function Workspace() {
         deletingId={lists.deletingId}
         removingRxcui={lists.removingRxcui}
         creating={lists.creating}
+        listsInBrowser={listsUseBrowser()}
         onRetry={lists.retry}
         onCreate={lists.createList}
         onSelect={lists.selectList}

@@ -8,8 +8,9 @@
   "scripts": {
     "dev:api": "npm run dev -w api",
     "dev:web": "npm run dev -w web",
+    "build": "npm run build -w web",
     "lint": "npm run lint --workspaces --if-present",
-    "type-check": "npm run type-check --workspaces --if-present",
+    "type-check": "npm run type-check --workspaces --if-present && tsc --noEmit -p tsconfig.server.json",
     "test": "npm run test --workspaces --if-present"
   },
   "engines": {
