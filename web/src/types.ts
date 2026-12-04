@@ -9,6 +9,28 @@ export interface DrugSearchResponse {
   results: DrugSearchResult[];
 }
 
+export interface MedicationListSummary {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  medicationCount: number;
+}
+
+export interface ListMedication {
+  rxcui: string;
+  name: string;
+  addedAt: string;
+}
+
+export interface MedicationList {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  medications: ListMedication[];
+}
+
 export interface DrugLabel {
   rxcui: string;
   name: string;

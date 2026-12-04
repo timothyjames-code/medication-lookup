@@ -17,6 +17,23 @@ function nameList(values: string[]): string | null {
   return values.length > 0 ? values.join(", ") : null;
 }
 
+interface SearchPageProps {
+  selectedListName: string | null;
+  listReady: boolean;
+  savedRxcuis: readonly string[];
+  addingRxcui: string | null;
+  addNotice: string | null;
+  addNoticeIsError: boolean;
+  onAddToList: (result: DrugSearchResult) => void;
+}
+
+function addButtonLabel(name: string, listName: string | null, onList: boolean, adding: boolean): string {
+  if (adding) return `Adding ${name}`;
+  if (!listName) return `Add ${name} to a list`;
+  if (onList) return `${name} is on ${listName}`;
+  return `Add ${name} to ${listName}`;
+}
+
 interface TextSectionProps {
   title: string;
   value: string | null;
@@ -31,7 +48,15 @@ function TextSection({ title, value }: TextSectionProps) {
   );
 }
 
-export function SearchPage() {
+export function SearchPage({
+  selectedListName,
+  listReady,
+  savedRxcuis,
+  addingRxcui,
+  addNotice,
+  addNoticeIsError,
+  onAddToList,
+}: SearchPageProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<DrugSearchResult[]>([]);
   const [searchStatus, setSearchStatus] = useState<RequestStatus>("idle");
@@ -150,12 +175,22 @@ export function SearchPage() {
       <div className="layout">
         <section className="panel" aria-labelledby="results-heading">
           <h2 id="results-heading">Results</h2>
+          {results.length > 0 && !selectedListName ? (
+            <p className="missing">Select a list before adding a medication.</p>
+          ) : null}
+          {addNotice ? (
+            <p className={addNoticeIsError ? "status error" : "status"} aria-live="polite">
+              {addNotice}
+            </p>
+          ) : null}
           {results.length === 0 ? (
             <p className="missing">{searchStatus === "done" ? "No matching names." : "No names to show yet."}</p>
           ) : (
             <ul className="result-list">
               {results.map((result) => {
                 const selected = result.rxcui === selectedRxcui;
+                const onList = savedRxcuis.includes(result.rxcui);
+                const adding = addingRxcui === result.rxcui;
                 return (
                   <li key={result.rxcui}>
                     <button
@@ -169,6 +204,18 @@ export function SearchPage() {
                       <span className="term-type">
                         {termTypeLabel(result.termType)} · RxCUI {result.rxcui}
                       </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="button-secondary"
+                      aria-label={addButtonLabel(result.name, selectedListName, onList, adding)}
+                      aria-busy={adding}
+                      disabled={!listReady || !selectedListName || onList || adding}
+                      onClick={() => {
+                        onAddToList(result);
+                      }}
+                    >
+                      {adding ? "Adding..." : onList ? "On this list" : "Add to list"}
                     </button>
                   </li>
                 );
