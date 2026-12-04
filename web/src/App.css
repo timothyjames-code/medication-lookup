@@ -93,7 +93,8 @@ label {
   margin-bottom: 0.35rem;
 }
 
-input[type="search"] {
+input[type="search"],
+input[type="text"] {
   font: inherit;
   color: inherit;
   background: var(--surface);
@@ -129,10 +130,19 @@ button:disabled {
   color: var(--danger);
 }
 
-.layout {
+.layout,
+.lists-layout {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
+}
+
+.lists-panel {
+  margin-top: 1rem;
+}
+
+.retry-button {
+  margin-bottom: 0.75rem;
 }
 
 .panel {
@@ -151,12 +161,63 @@ button:disabled {
   gap: 0.5rem;
 }
 
+.result-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
 .result-list button {
-  width: 100%;
+  width: auto;
+  flex: 1 1 14rem;
   text-align: left;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--line);
+}
+
+.button-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.result-list button.button-secondary {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.button-secondary:disabled {
+  cursor: not-allowed;
+}
+
+.button-secondary[aria-busy="true"]:disabled {
+  cursor: wait;
+}
+
+.medication-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.medication-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+.medication-name {
+  font-weight: 600;
+  margin-bottom: 0;
 }
 
 .result-list button[aria-pressed="true"] {
@@ -208,7 +269,8 @@ footer {
 }
 
 @media (min-width: 800px) {
-  .layout {
+  .layout,
+  .lists-layout {
     grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
     align-items: start;
   }

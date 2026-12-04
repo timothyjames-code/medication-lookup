@@ -52,6 +52,14 @@ describe("medication lookup page", () => {
             }),
           );
         }
+        if (url.includes("/api/lists")) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ lists: [] }), {
+              status: 200,
+              headers: { "content-type": "application/json" },
+            }),
+          );
+        }
         return Promise.resolve(new Response("not found", { status: 404 }));
       }),
     );
@@ -72,7 +80,7 @@ describe("medication lookup page", () => {
     );
 
     const resultButton = await screen.findByRole("button", {
-      name: /atorvastatin 10 MG Oral Tablet \[Lipitor\]/i,
+      name: /atorvastatin 10 MG Oral Tablet \[Lipitor\].*RxCUI 617314/i,
     });
     await user.click(resultButton);
 
@@ -85,7 +93,15 @@ describe("medication lookup page", () => {
   it("shows an error when search fails", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ error: "RxNav could not be reached." }), { status: 502 })),
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).includes("/api/lists")) {
+          return new Response(JSON.stringify({ lists: [] }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ error: "RxNav could not be reached." }), { status: 502 });
+      }),
     );
 
     const user = userEvent.setup();

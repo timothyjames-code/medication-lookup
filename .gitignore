@@ -1,6 +1,11 @@
 node_modules/
 dist/
 coverage/
+data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 *.log
 .DS_Store
 .env

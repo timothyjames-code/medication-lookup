@@ -1,4 +1,4 @@
-import { SearchPage } from "./SearchPage";
+import { Workspace } from "./Workspace";
 import "./App.css";
 
 export function App() {
@@ -6,14 +6,16 @@ export function App() {
     <div className="page">
       <header className="header">
         <h1>Medication Lookup</h1>
-        <p className="lede">Search a drug name and read a shortened version of a public FDA drug label.</p>
+        <p className="lede">
+          Search a drug name, read a shortened public FDA drug label, and save names to a list.
+        </p>
       </header>
       <p className="disclaimer" role="note">
         Educational tool only. This is not medical advice and is not a substitute for a pharmacist or
         prescriber. Label text can be incomplete, shortened, or out of date.
       </p>
       <main>
-        <SearchPage />
+        <Workspace />
       </main>
       <footer>
         <p>
