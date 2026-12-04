@@ -6,7 +6,7 @@ import {
   fetchList,
   fetchLists,
   removeListMedication,
-} from "./api";
+} from "./list-client";
 import type { MedicationList, MedicationListSummary } from "./types";
 
 export type RequestStatus = "idle" | "loading" | "error" | "done";

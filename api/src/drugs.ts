@@ -90,6 +90,14 @@ async function fetchOpenFda(fetchImpl: FetchLike, search: string): Promise<Retur
   return parseOpenFdaLabel(payload);
 }
 
+export async function lookupIngredientName(
+  rxcui: string,
+  concept: RxNormConcept,
+  fetchImpl: FetchLike,
+): Promise<string | null> {
+  return genericNameForConcept(rxcui, concept, fetchImpl);
+}
+
 async function genericNameForConcept(
   rxcui: string,
   concept: RxNormConcept,

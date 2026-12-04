@@ -35,8 +35,14 @@ body {
 h1,
 h2,
 h3,
+h4,
 p {
   margin-top: 0;
+}
+
+h4 {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
 }
 
 h1 {
@@ -139,6 +145,25 @@ button:disabled {
 
 .lists-panel {
   margin-top: 1rem;
+}
+
+.interaction-check {
+  margin-top: 1rem;
+}
+
+.interaction-check .disclaimer {
+  margin-top: 0.75rem;
+}
+
+.interaction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.interaction-card {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
 }
 
 .retry-button {

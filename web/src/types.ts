@@ -31,6 +31,33 @@ export interface MedicationList {
   medications: ListMedication[];
 }
 
+export interface InteractionMention {
+  rxcui: string;
+  name: string;
+  matchedTerm: string;
+}
+
+export interface InteractionMedication {
+  rxcui: string;
+  name: string;
+  rxnormName: string | null;
+  ingredientName: string | null;
+  rxcuiFound: boolean;
+  labelFound: boolean;
+  labelMatch: "rxcui" | "generic-name" | null;
+  interactionText: string | null;
+  interactionTextTruncated: boolean;
+  mentions: InteractionMention[];
+}
+
+export interface InteractionReport {
+  source: "openfda-drug-interactions";
+  sourceName: string;
+  sourceUrl: string;
+  note: string;
+  medications: InteractionMedication[];
+}
+
 export interface DrugLabel {
   rxcui: string;
   name: string;

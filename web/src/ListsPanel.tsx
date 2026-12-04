@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { InteractionCheck } from "./InteractionCheck";
 import type { MedicationList, MedicationListSummary } from "./types";
 import type { RequestStatus } from "./use-medication-lists";
 
@@ -27,6 +28,7 @@ interface ListsPanelProps {
   deletingId: string | null;
   removingRxcui: string | null;
   creating: boolean;
+  listsInBrowser: boolean;
   onRetry: () => void;
   onCreate: (name: string) => Promise<boolean>;
   onSelect: (id: string) => void;
@@ -46,6 +48,7 @@ export function ListsPanel({
   deletingId,
   removingRxcui,
   creating,
+  listsInBrowser,
   onRetry,
   onCreate,
   onSelect,
@@ -65,7 +68,11 @@ export function ListsPanel({
   return (
     <section className="panel lists-panel" aria-labelledby="lists-heading">
       <h2 id="lists-heading">My lists</h2>
-      <p className="match-note">Lists are stored in the API database. There are no accounts.</p>
+      <p className="match-note">
+        {listsInBrowser
+          ? "Lists are saved in this browser only. They are not shared, and clearing site data removes them. There are no accounts."
+          : "Lists are stored in the API database on this server. There are no accounts, so anyone who can reach the API can read and change them."}
+      </p>
       <form className="search-form" onSubmit={onSubmit}>
         <div className="field">
           <label htmlFor="list-name">New list</label>
@@ -162,6 +169,7 @@ export function ListsPanel({
                     })}
                   </ul>
                 )}
+                <InteractionCheck medications={selectedDetail.medications} />
               </div>
             ) : null}
           </div>
