@@ -159,7 +159,7 @@ describe("saved medication lists", () => {
       jsonResponse({ lists: [] }),
     );
     expect(await screen.findByText("No lists yet.")).toBeInTheDocument();
-    expect(screen.getByText("Lists are stored in the API database. There are no accounts.")).toBeInTheDocument();
+    expect(screen.getByText(/Lists are stored in the API database/)).toBeInTheDocument();
   });
 
   it("asks for a list name before creating one", async () => {

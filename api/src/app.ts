@@ -1,8 +1,9 @@
 import express, { type ErrorRequestHandler } from "express";
-import { openDatabase, type SqliteDatabase } from "./db.js";
+import type { SqliteDatabase } from "./db.js";
 import { BadRequestError, ConflictError, NotFoundError, UpstreamError } from "./errors.js";
 import { isRecord } from "./guard.js";
 import type { FetchLike } from "./http.js";
+import { createInteractionsRouter } from "./interaction-routes.js";
 import { createListsRouter } from "./list-routes.js";
 import { createListRepository } from "./lists.js";
 import { createDrugsRouter } from "./routes.js";
@@ -24,11 +25,19 @@ function errorType(error: unknown): string | null {
 
 export function createApp(fetchImplOrOptions?: FetchLike | AppOptions) {
   const options = readOptions(fetchImplOrOptions);
-  const database = options.database ?? openDatabase(":memory:");
   const app = express();
   app.disable("x-powered-by");
   app.use("/api/drugs", createDrugsRouter(options.fetchImpl));
-  app.use("/api/lists", createListsRouter(createListRepository(database)));
+  app.use("/api/interactions", createInteractionsRouter(options.fetchImpl));
+  if (options.database) {
+    app.use("/api/lists", createListsRouter(createListRepository(options.database)));
+  } else {
+    app.use("/api/lists", (_req, res) => {
+      res.status(501).json({
+        error: "This server does not store medication lists. The shared demo keeps lists in the browser.",
+      });
+    });
+  }
 
   app.use((_req, res) => {
     res.status(404).json({ error: "Not found." });

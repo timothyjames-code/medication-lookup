@@ -2,6 +2,7 @@ import type {
   DrugLabel,
   DrugSearchResponse,
   DrugSearchResult,
+  InteractionReport,
   ListMedication,
   MedicationList,
   MedicationListSummary,
@@ -183,6 +184,58 @@ export async function addListMedication(
   });
   if (!isListMedication(payload)) {
     throw new Error("The server returned an unexpected list response.");
+  }
+  return payload;
+}
+
+function isInteractionMention(value: unknown): value is InteractionReport["medications"][number]["mentions"][number] {
+  return (
+    isRecord(value) &&
+    typeof value.rxcui === "string" &&
+    typeof value.name === "string" &&
+    typeof value.matchedTerm === "string"
+  );
+}
+
+function isInteractionMedication(value: unknown): value is InteractionReport["medications"][number] {
+  return (
+    isRecord(value) &&
+    typeof value.rxcui === "string" &&
+    typeof value.name === "string" &&
+    isNullableString(value.rxnormName) &&
+    isNullableString(value.ingredientName) &&
+    typeof value.rxcuiFound === "boolean" &&
+    typeof value.labelFound === "boolean" &&
+    (value.labelMatch === "rxcui" || value.labelMatch === "generic-name" || value.labelMatch === null) &&
+    isNullableString(value.interactionText) &&
+    typeof value.interactionTextTruncated === "boolean" &&
+    Array.isArray(value.mentions) &&
+    value.mentions.every(isInteractionMention)
+  );
+}
+
+function isInteractionReport(value: unknown): value is InteractionReport {
+  return (
+    isRecord(value) &&
+    value.source === "openfda-drug-interactions" &&
+    typeof value.sourceName === "string" &&
+    typeof value.sourceUrl === "string" &&
+    typeof value.note === "string" &&
+    Array.isArray(value.medications) &&
+    value.medications.every(isInteractionMedication)
+  );
+}
+
+export async function checkInteractions(
+  medications: { rxcui: string; name: string }[],
+  signal: AbortSignal,
+): Promise<InteractionReport> {
+  const payload = await requestJson("/api/interactions", signal, {
+    method: "POST",
+    body: { medications },
+  });
+  if (!isInteractionReport(payload)) {
+    throw new Error("The server returned an unexpected interaction response.");
   }
   return payload;
 }

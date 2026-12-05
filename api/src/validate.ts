@@ -1,4 +1,13 @@
 import { BadRequestError } from "./errors.js";
+import { isRecord } from "./guard.js";
+
+export const INTERACTION_MIN = 2;
+export const INTERACTION_MAX = 8;
+
+export interface InteractionMedicationInput {
+  rxcui: string;
+  name: string;
+}
 
 export function parseSearchQuery(value: unknown): string {
   if (typeof value !== "string") {
@@ -69,4 +78,35 @@ export function parseMedicationName(value: unknown): string {
     throw new BadRequestError(`Medication name must be ${MEDICATION_NAME_MAX} characters or fewer.`);
   }
   return name;
+}
+
+export function parseInteractionMedications(body: unknown): InteractionMedicationInput[] {
+  if (!isRecord(body) || !Array.isArray(body.medications)) {
+    throw new BadRequestError("Provide 2 to 8 medications.");
+  }
+  if (body.medications.length < INTERACTION_MIN) {
+    throw new BadRequestError("Choose at least 2 medications.");
+  }
+  if (body.medications.length > INTERACTION_MAX) {
+    throw new BadRequestError("Check at most 8 medications at a time.");
+  }
+
+  const medications = body.medications.map((item) => {
+    if (!isRecord(item)) {
+      throw new BadRequestError("Each medication needs an RxCUI and a name.");
+    }
+    return {
+      rxcui: parseMedicationRxcui(item.rxcui),
+      name: parseMedicationName(item.name),
+    };
+  });
+
+  const seen = new Set<string>();
+  for (const medication of medications) {
+    if (seen.has(medication.rxcui)) {
+      throw new BadRequestError("Each RxCUI can appear only once.");
+    }
+    seen.add(medication.rxcui);
+  }
+  return medications;
 }
