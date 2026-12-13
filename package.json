@@ -1,6 +1,7 @@
 {
   "name": "medication-lookup",
   "private": true,
+  "type": "module",
   "workspaces": [
     "api",
     "web"
